@@ -1,0 +1,160 @@
+// Version: 1.0.0
+type Alerta__358131036 =
+  {
+    clienteId : Id__76783442;
+    createdAt : Time__900049286;
+    descricao : Text;
+    id : Id__76783442;
+    resolvido : Bool;
+    severity : Severity__308233977;
+    tipo : TipoAlerta__432449530;
+    titulo : Text
+  };
+type Cliente__36154458 =
+  {
+    cpfCnpj : {#cnpj : Verified__895983136; #cpf : Verified__569466948};
+    dataCreatedAt : Time__900049286;
+    email : Text;
+    endereco : Text;
+    faturamentoAnoAtual : Nat;
+    faturamentoMesAtual : Nat;
+    id : Id__76783442;
+    limiteAnualRegime : Nat;
+    razaoSocial : Text;
+    regimeTributario : RegimeTributario__854349568;
+    saudeFinanceira : SaudeFinanceira__704525101;
+    status : StatusCliente__369167624;
+    telefone : Text;
+    tipoPessoa : TipoPessoa__729948672;
+    ultimaAcao : Time__900049286
+  };
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type Id__76783442 = Nat;
+type Int__270357528 = Int__616954475;
+type Int__616954475 = Int;
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type NotaFiscal__944666331 =
+  {
+    clienteId : Id__76783442;
+    cnpjPrestador : Text;
+    cnpjTomador : Text;
+    dataEmissao : Time__900049286;
+    dataVencimento : ?Time__900049286;
+    descricao : Text;
+    id : Id__76783442;
+    numero : Text;
+    status : StatusNotaFiscal__272083262;
+    tipoNota : TipoNota__161443047;
+    valor : Nat
+  };
+type ObrigacaoFiscal__613382361 =
+  {
+    clienteId : Id__76783442;
+    codigoPagamento : ?Text;
+    competencia : Text;
+    dataVencimento : Time__900049286;
+    id : Id__76783442;
+    status : StatusObrigacaoFiscal__362727087;
+    tipo : TipoObrigacao__287059864;
+    valor : Nat
+  };
+type ProcessamentoCNPJ__322500841 =
+  {cnpj : Text; dadosReceita : Text; validadoEm : Time__900049286};
+type RegimeTributario__854349568 =
+  {#irpf; #lucroPresumido; #lucroReal; #mei; #simplesNacional};
+type SaudeFinanceira__704525101 = {#alerta; #critico; #regular};
+type Severity__308233977 = {#aviso; #critico; #info};
+type StatusCliente__369167624 =
+  {
+    #aguardandoDocumentos;
+    #emProcessamento;
+    #finalizado;
+    #prontoParaProcessar
+  };
+type StatusNotaFiscal__272083262 =
+  {#atrasada; #autorizada; #cancelada; #pendente; #rejeitada};
+type StatusObrigacaoFiscal__362727087 =
+  {#atrasada; #paga; #pendente; #processando};
+type Time__796480547 = Int__270357528;
+type Time__900049286 = Time__796480547;
+type TipoAlerta__432449530 =
+  {
+    #documentoFaltante;
+    #erroProcessamento;
+    #impostoVencido;
+    #limiteProximo;
+    #notaAtrasada;
+    #reformaTributaria
+  };
+type TipoNota__161443047 = {#cte; #nfe; #nfse};
+type TipoObrigacao__287059864 =
+  {
+    #cbs;
+    #cofins;
+    #csll;
+    #darf;
+    #das;
+    #esocial;
+    #fgts;
+    #gps;
+    #ibs;
+    #inss;
+    #irpj;
+    #iss;
+    #pis;
+    #sefip
+  };
+type TipoPessoa__729948672 = {#pf; #pj};
+type UserProfile__491224006 = {email : Text; name : Text; role : Text};
+type UserRole__1054455867 = {#admin; #guest; #user};
+type Verified__569466948 = Text;
+type Verified__895983136 = Text;
+actor {
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__605269027<Principal, UserRole__1054455867>
+    };
+  stable alertas :
+    {
+      var root : Node__46230540<Id__76783442, Alerta__358131036>;
+      var size : Nat__490723111
+    };
+  stable clientes :
+    {
+      var root : Node__46230540<Id__76783442, Cliente__36154458>;
+      var size : Nat__490723111
+    };
+  stable var nextId : Nat;
+  stable notasFiscais :
+    {
+      var root : Node__46230540<Id__76783442, NotaFiscal__944666331>;
+      var size : Nat__490723111
+    };
+  stable obrigacoesFiscais :
+    {
+      var root : Node__46230540<Id__76783442, ObrigacaoFiscal__613382361>;
+      var size : Nat__490723111
+    };
+  stable processamentosCNPJ :
+    {
+      var root : Node__46230540<Text, ProcessamentoCNPJ__322500841>;
+      var size : Nat__490723111
+    };
+  stable userProfiles :
+    {
+      var root : Node__46230540<Principal, UserProfile__491224006>;
+      var size : Nat__490723111
+    }
+};

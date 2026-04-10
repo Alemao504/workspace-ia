@@ -1,0 +1,21 @@
+{
+  "overview": "WORKSPACE IA is a full-featured accounting ERP for Brazilian professional accountants. It covers fiscal management, payroll, tax calculations, NF-e emission, document management, and AI-assisted automation — all in one system.",
+  "features": [
+    "Complete accounting ERP for professional accountants",
+    "AI assistant (N.I.N.A) with client-specific automation",
+    "Simples Nacional, payroll, NF-e, eSocial modules",
+    "Digital certificate management",
+    "Professional dark UI with neon lion brand identity",
+    "Client portfolio management with health tracking"
+  ],
+  "category": "business",
+  "tags": [
+    "accounting",
+    "erp",
+    "contabilidade",
+    "fiscal",
+    "ai-assistant",
+    "brazil"
+  ],
+  "last_updated": "2026-04-09T20:59:35.220Z"
+}

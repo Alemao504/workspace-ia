@@ -1,0 +1,257 @@
+type _ImmutableObjectStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _ImmutableObjectStorageRefillInformation = record {
+                                                  proposed_top_up_amount:
+                                                   opt nat;};
+type _ImmutableObjectStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type Verified = text;
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfile = 
+ record {
+   email: text;
+   name: text;
+   role: text;
+ };
+type TipoPessoa = 
+ variant {
+   pf;
+   pj;
+ };
+type TipoObrigacao = 
+ variant {
+   cbs;
+   cofins;
+   csll;
+   darf;
+   das;
+   esocial;
+   fgts;
+   gps;
+   ibs;
+   inss;
+   irpj;
+   iss;
+   pis;
+   sefip;
+ };
+type TipoNota = 
+ variant {
+   cte;
+   nfe;
+   nfse;
+ };
+type TipoAlerta = 
+ variant {
+   documentoFaltante;
+   erroProcessamento;
+   impostoVencido;
+   limiteProximo;
+   notaAtrasada;
+   reformaTributaria;
+ };
+type Time = int;
+type StatusObrigacaoFiscal = 
+ variant {
+   atrasada;
+   paga;
+   pendente;
+   processando;
+ };
+type StatusNotaFiscal = 
+ variant {
+   atrasada;
+   autorizada;
+   cancelada;
+   pendente;
+   rejeitada;
+ };
+type StatusCliente = 
+ variant {
+   aguardandoDocumentos;
+   emProcessamento;
+   finalizado;
+   prontoParaProcessar;
+ };
+type Severity = 
+ variant {
+   aviso;
+   critico;
+   info;
+ };
+type SaudeFinanceira = 
+ variant {
+   alerta;
+   critico;
+   regular;
+ };
+type RegimeTributario = 
+ variant {
+   irpf;
+   lucroPresumido;
+   lucroReal;
+   mei;
+   simplesNacional;
+ };
+type ProcessamentoCNPJ = 
+ record {
+   cnpj: text;
+   dadosReceita: text;
+   validadoEm: Time;
+ };
+type ObrigacaoFiscalInput = 
+ record {
+   clienteId: Id;
+   codigoPagamento: opt text;
+   competencia: text;
+   dataVencimento: Time;
+   status: StatusObrigacaoFiscal;
+   tipo: TipoObrigacao;
+   valor: nat;
+ };
+type ObrigacaoFiscal = 
+ record {
+   clienteId: Id;
+   codigoPagamento: opt text;
+   competencia: text;
+   dataVencimento: Time;
+   id: Id;
+   status: StatusObrigacaoFiscal;
+   tipo: TipoObrigacao;
+   valor: nat;
+ };
+type NotaFiscalInput = 
+ record {
+   clienteId: Id;
+   cnpjPrestador: text;
+   cnpjTomador: text;
+   dataEmissao: Time;
+   dataVencimento: opt Time;
+   descricao: text;
+   numero: text;
+   status: StatusNotaFiscal;
+   tipoNota: TipoNota;
+   valor: nat;
+ };
+type NotaFiscal = 
+ record {
+   clienteId: Id;
+   cnpjPrestador: text;
+   cnpjTomador: text;
+   dataEmissao: Time;
+   dataVencimento: opt Time;
+   descricao: text;
+   id: Id;
+   numero: text;
+   status: StatusNotaFiscal;
+   tipoNota: TipoNota;
+   valor: nat;
+ };
+type Id = nat;
+type ClienteInput = 
+ record {
+   cpfCnpj: variant {
+              cnpj: Verified;
+              cpf: Verified;
+            };
+   email: text;
+   endereco: text;
+   razaoSocial: text;
+   regimeTributario: RegimeTributario;
+   saudeFinanceira: SaudeFinanceira;
+   status: StatusCliente;
+   telefone: text;
+   tipoPessoa: TipoPessoa;
+ };
+type Cliente = 
+ record {
+   cpfCnpj: variant {
+              cnpj: Verified;
+              cpf: Verified;
+            };
+   dataCreatedAt: Time;
+   email: text;
+   endereco: text;
+   faturamentoAnoAtual: nat;
+   faturamentoMesAtual: nat;
+   id: Id;
+   limiteAnualRegime: nat;
+   razaoSocial: text;
+   regimeTributario: RegimeTributario;
+   saudeFinanceira: SaudeFinanceira;
+   status: StatusCliente;
+   telefone: text;
+   tipoPessoa: TipoPessoa;
+   ultimaAcao: Time;
+ };
+type AlertaInput = 
+ record {
+   clienteId: Id;
+   descricao: text;
+   severity: Severity;
+   tipo: TipoAlerta;
+   titulo: text;
+ };
+type Alerta = 
+ record {
+   clienteId: Id;
+   createdAt: Time;
+   descricao: text;
+   id: Id;
+   resolvido: bool;
+   severity: Severity;
+   tipo: TipoAlerta;
+   titulo: text;
+ };
+service : {
+  _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
+  _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
+  _immutableObjectStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _immutableObjectStorageCreateCertificate: (blobHash: text) ->
+   (_ImmutableObjectStorageCreateCertificateResult);
+  _immutableObjectStorageRefillCashier: (refillInformation:
+   opt _ImmutableObjectStorageRefillInformation) ->
+   (_ImmutableObjectStorageRefillResult);
+  _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
+  _initializeAccessControl: () -> ();
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  atualizarCliente: (id: Id, cliente: Cliente) -> ();
+  atualizarNotaFiscal: (id: Id, nota: NotaFiscal) -> ();
+  atualizarObrigacaoFiscal: (id: Id, obrigacao: ObrigacaoFiscal) -> ();
+  buscarClientePorId: (id: Id) -> (opt Cliente) query;
+  buscarNotaFiscalPorId: (id: Id) -> (opt NotaFiscal) query;
+  buscarObrigacaoFiscalPorId: (id: Id) -> (opt ObrigacaoFiscal) query;
+  buscarProcessamentoCNPJ: (cnpj: text) -> (opt ProcessamentoCNPJ) query;
+  criarAlerta: (input: AlertaInput) -> (Id);
+  criarCliente: (clienteInput: ClienteInput) -> (Id);
+  criarNotaFiscal: (input: NotaFiscalInput) -> (Id);
+  criarObrigacaoFiscal: (input: ObrigacaoFiscalInput) -> (Id);
+  filtrarClientesPorStatus: (status: StatusCliente) -> (vec Cliente) query;
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getUserProfile: (user: principal) -> (opt UserProfile) query;
+  isAuthorizedAsAdmin: () -> (bool) query;
+  isCallerAdmin: () -> (bool) query;
+  listarAlertas: () -> (vec Alerta) query;
+  listarAlertasPorCliente: (clienteId: Id) -> (vec Alerta) query;
+  listarClientes: () -> (vec Cliente) query;
+  listarNotasAtrasadas: () -> (vec NotaFiscal) query;
+  listarNotasPorCliente: (clienteId: Id) -> (vec NotaFiscal) query;
+  listarObrigacoesAtrasadas: () -> (vec ObrigacaoFiscal) query;
+  listarObrigacoesPorCliente: (clienteId: Id) -> (vec ObrigacaoFiscal) query;
+  pesquisarClientesPorNome: (nome: text) -> (vec Cliente) query;
+  resolverAlerta: (id: Id) -> ();
+  salvarProcessamentoCNPJ: (cnpj: text, dadosReceita: text) -> ();
+  saveCallerUserProfile: (profile: UserProfile) -> ();
+}
